@@ -71,7 +71,7 @@
   .chap{display:flex;align-items:center;gap:12px;padding:13px 18px 13px 20px;border-top:1px solid var(--border);font-size:14.5px}
   .chap:active{background:rgba(226,60,78,.1)}
   .chap .ci{font-size:12px;color:var(--muted);width:22px;flex-shrink:0;font-variant-numeric:tabular-nums}
-  .chap .read-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:auto;flex-shrink:0;opacity:0}
+  .chap .read-dot{width:7px;height:7px;border-radius:50%;background:var(--accent);margin-left:8px;flex-shrink:0;opacity:0}
   .chap.done .read-dot{opacity:.9}
   .chap.current{color:var(--accent2)}
   .chap.current .ci{color:var(--accent2)}
@@ -124,6 +124,8 @@
   .theme-dots .d-dark{background:#0a0a0f}
   .theme-dots .d-sepia{background:#1a140d}
   .theme-dots .d-light{background:#efe9e0}
+  .theme-dots .d-auto{background:linear-gradient(135deg,#efe9e0 0 50%,#0a0a0f 50% 100%)}
+  .chap .ctime{font-size:11px;color:var(--muted);margin-left:auto;margin-right:4px;flex-shrink:0;font-variant-numeric:tabular-nums}
 
   /* progress */
   .prog-ring{display:flex;align-items:center;gap:10px;margin:0 2px 18px;color:var(--muted);font-size:12.5px}
@@ -225,9 +227,10 @@
     <h3 id="setTitle">Skaitymo nustatymai</h3>
     <div class="row"><div class="lbl" id="lblTheme">Tema</div>
       <div class="theme-dots" id="themeDots">
-        <button class="d-dark on" data-t="dark"></button>
-        <button class="d-sepia" data-t="sepia"></button>
-        <button class="d-light" data-t="light"></button>
+        <button class="d-dark on" data-t="dark" title="Tamsi"></button>
+        <button class="d-sepia" data-t="sepia" title="Sepija"></button>
+        <button class="d-light" data-t="light" title="Šviesi"></button>
+        <button class="d-auto" data-t="auto" title="Auto"></button>
       </div></div>
     <div class="row"><div class="lbl" id="lblFont">Šrifto dydis</div>
       <div class="fs-ctrl"><button id="fsMinus">A−</button><span id="fsVal">20</span><button id="fsPlus">A+</button></div></div>
@@ -296,12 +299,23 @@ const FONTS={
   sans:"-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif",
   rounded:"ui-rounded,'SF Pro Rounded','Segoe UI','Avenir Next','Nunito',sans-serif"
 };
+function effTheme(){
+  if(state.theme!=='auto') return state.theme;
+  const h=new Date().getHours();
+  return (h>=7 && h<19) ? 'light' : 'dark';
+}
 function applyStyle(){
-  document.body.dataset.theme=state.theme;
+  document.body.dataset.theme=effTheme();
   document.documentElement.style.setProperty('--fs',state.fs+'px');
   document.documentElement.style.setProperty('--lh',state.lh);
   document.documentElement.style.setProperty('--ff', FONTS[state.ff]||FONTS.serif);
   $('#rBody').style.fontFamily = "var(--ff)";
+}
+// while Auto, re-check day/night periodically
+setInterval(()=>{ if(state.theme==='auto'){ const want=effTheme(); if(document.body.dataset.theme!==want) applyStyle(); } }, 60000);
+function chMinutes(ch){
+  let w=0; ch.paras.forEach(p=>{ w += p.split(/\s+/).filter(Boolean).length; });
+  return Math.max(1, Math.round(w/180)); // ~180 wpm
 }
 function bookProgress(){
   const b=BOOK[state.lang]; let tot=0,done=0;
@@ -342,7 +356,7 @@ function renderLibrary(){
       const isProl=c.title.toLowerCase().includes('prolog');
       const hasProl=vol.chapters[0].title.toLowerCase().includes('prolog');
       const clabel=isProl?'·':(hasProl?ci:ci+1);
-      d.innerHTML=`<span class="ci">${clabel}</span><span>${c.title}</span><span class="read-dot"></span>`;
+      d.innerHTML=`<span class="ci">${clabel}</span><span>${c.title}</span><span class="ctime">~${chMinutes(c)} min</span><span class="read-dot"></span>`;
       d.onclick=()=>openReader(vi,ci);
       list.appendChild(d);
     });
@@ -360,7 +374,7 @@ function openReader(v,c,scroll,hitIdx){
   cur={v,c};
   const b=BOOK[state.lang], ch=b[v].chapters[c], t=tr();
   const body=$('#rBody');
-  body.innerHTML=`<div class="vlabel">${volTitle(v)} · ${seasons()[v]||''}</div><h2>${ch.title}</h2>`+
+  body.innerHTML=`<div class="vlabel">${volTitle(v)} · ${seasons()[v]||''} · ~${chMinutes(ch)} min</div><h2>${ch.title}</h2>`+
     ch.paras.map((p,i)=>`<p data-i="${i}">${p.replace(/&/g,'&amp;').replace(/</g,'&lt;')}</p>`).join('')+
     `<div class="r-nav">
        <button class="prev" ${(v===0&&c===0)?'disabled':''}>${t.prev}</button>
