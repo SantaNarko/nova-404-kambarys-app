@@ -7,6 +7,15 @@ The app is a single web page (`index.html`) packaged as native apps with [Nova S
 - **iPhone** (`.ipa`) and **Android** (`.apk`) are built in the cloud by GitHub Actions ([`.github/workflows/nova.yml`](.github/workflows/nova.yml)).
 - **Windows** (`.exe`) is built locally in Nova Studio.
 
+
+## Download
+
+| Device | File |
+|---|---|
+| Android | [404-kambarys-app.apk](../../releases/latest/download/404-kambarys-app.apk) |
+| iPhone (sideload with AltStore or Sideloadly) | [404-kambarys-app.ipa](../../releases/latest/download/404-kambarys-app.ipa) |
+| Any computer or phone (open in a browser) | [404-kambarys.html](../../releases/latest/download/404-kambarys.html) |
+
 ## Features
 
 - Read the book chapter by chapter, with a library screen and reading progress.
