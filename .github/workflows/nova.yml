@@ -1,0 +1,48 @@
+name: Nova Studio build
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+jobs:
+  ios:
+    runs-on: macos-latest
+    env:
+      APP_NAME: "404 kambarys app"
+      APP_ID: com.novastudio.app404kambarysapp
+      APP_FILE: "404-kambarys-app"
+      APP_VERSION: "1.0.0"
+      APP_ICON: ""
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - name: Prepare app shell
+        run: |
+          mkdir -p "$RUNNER_TEMP/app/www"
+          rsync -a --exclude .git --exclude .github --exclude build --exclude node_modules ./ "$RUNNER_TEMP/app/www/"
+          cd "$RUNNER_TEMP/app"
+          npm init -y > /dev/null
+          npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/ios@6
+          npx cap init "$APP_NAME" "$APP_ID" --web-dir www
+          # keep the page below the iPhone status bar, like Safari and the Nova preview
+          if [ -f capacitor.config.json ]; then node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('capacitor.config.json'));c.ios=Object.assign({},c.ios,{contentInset:'always'});fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))"; fi
+          npx cap add ios
+          if [ -n "$APP_ICON" ] && [ -f "www/$APP_ICON" ]; then
+            mkdir -p assets && cp "www/$APP_ICON" assets/logo.png
+            npm i -D @capacitor/assets
+            npx capacitor-assets generate --ios --iconBackgroundColor '#ffffff' --splashBackgroundColor '#10131f'
+          fi
+          sed -i '' "s/MARKETING_VERSION = 1.0;/MARKETING_VERSION = $APP_VERSION;/g" ios/App/App.xcodeproj/project.pbxproj
+          npx cap sync ios
+      - name: Build iPhone app
+        run: |
+          cd "$RUNNER_TEMP/app/ios/App"
+          xcodebuild -workspace App.xcworkspace -scheme App -configuration Release -sdk iphoneos -derivedDataPath out CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" build
+          mkdir Payload
+          cp -R out/Build/Products/Release-iphoneos/App.app Payload/
+          zip -qry "$GITHUB_WORKSPACE/$APP_FILE.ipa" Payload
+      - uses: actions/upload-artifact@v4
+        with:
+          name: iphone
+          path: "*.ipa"
