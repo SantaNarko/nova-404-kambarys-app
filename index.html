@@ -280,7 +280,7 @@ const T = {
 };
 const LS='r404_';
 let state={
-  lang: localStorage.getItem(LS+'lang')||'lt',
+  lang: localStorage.getItem(LS+'lang')||((navigator.language||'').toLowerCase().startsWith('lt')?'lt':'en'),
   theme: localStorage.getItem(LS+'theme')||'dark',
   fs: +(localStorage.getItem(LS+'fs')||20),
   ff: localStorage.getItem(LS+'ff')||'serif',
@@ -331,6 +331,7 @@ function renderLibrary(){
   $('#bookSub').textContent = t.sub;
   $('#tomaiLabel').textContent = t.tomai;
   $$('#langToggle button').forEach(x=>x.classList.toggle('on',x.dataset.l===state.lang));
+  document.documentElement.lang=state.lang;
   // continue button
   const p = state.pos||{v:0,c:0};
   const ch = b[p.v] && b[p.v].chapters[p.c];

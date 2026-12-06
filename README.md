@@ -1,30 +1,37 @@
-# 404 Kambarys — book reader app
+# 404 Kambarys (Room 404)
 
-A mobile reader app for **"404 kambarys"** (*Room 404*), an anime-style light novel by **Vakaris Jonas Jankauskas** — academy action and horror set in Japan.
+**"404 kambarys"** (*Room 404*) is an anime-style light novel by **Vakaris Jonas Jankauskas** — academy action and horror set in Japan. This repository is the reader app for the book.
 
-The app is a single web page (`index.html`) packaged as native apps with [Nova Studio](https://github.com/SantaNarko/nova-studio):
-
-- **iPhone** (`.ipa`) and **Android** (`.apk`) are built in the cloud by GitHub Actions ([`.github/workflows/nova.yml`](.github/workflows/nova.yml)).
-- **Windows** (`.exe`) is built locally in Nova Studio.
-
+The book is available in **English** and **Lithuanian**. The app opens in English, or in Lithuanian if your device language is Lithuanian. You can switch at any time with the **LT / EN** button. *(Knygą galima skaityti ir lietuviškai.)*
 
 ## Download
 
+Get the latest version from **[Releases](../../releases/latest)**:
+
 | Device | File |
 |---|---|
+| Windows 10 / 11 (installer) | `404-kambarys-Setup-x.y.z.exe` |
+| Windows (portable, no install) | `404-kambarys-x.y.z-portable.exe` |
+| Mac with Apple chip (M1–M4) | `404-kambarys-x.y.z-mac-arm64.dmg` |
+| Mac with Intel chip | `404-kambarys-x.y.z-mac-x64.dmg` |
 | Android | [404-kambarys-app.apk](../../releases/latest/download/404-kambarys-app.apk) |
 | iPhone (sideload with AltStore or Sideloadly) | [404-kambarys-app.ipa](../../releases/latest/download/404-kambarys-app.ipa) |
 | Any computer or phone (open in a browser) | [404-kambarys.html](../../releases/latest/download/404-kambarys.html) |
 
+**Windows:** if you see "Windows protected your PC", choose **More info → Run anyway**.
+**Mac:** the first time, right-click the app → **Open** (the app is not signed by Apple).
+**Android:** allow **Install unknown apps** for your browser or file manager.
+
 ## Features
 
-- Read the book chapter by chapter, with a library screen and reading progress.
-- Lithuanian / English language switch.
-- Dark, mobile-first design.
+- The whole book, volume by volume and chapter by chapter.
+- English and Lithuanian, switch with one tap.
+- Remembers where you stopped, with bookmarks and reading progress.
+- Light, dark and sepia themes; adjustable text size and line spacing.
 
-## Run
+## How it is made
 
-Open `index.html` in any browser, or build the apps with Nova Studio (**Cloud build: iPhone + Android**).
+The app is a single web page (`index.html`). [Nova Studio](https://github.com/SantaNarko/nova-studio) and GitHub Actions turn it into apps for every system ([`.github/workflows/release.yml`](.github/workflows/release.yml)).
 
 ## License
 
