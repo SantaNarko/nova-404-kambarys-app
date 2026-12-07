@@ -1,5 +1,7 @@
 # 404 Kambarys (Room 404)
 
+<p align="center"><img src="assets/cover.png" alt="Room 404 — 404 kambarys" width="760"></p>
+
 **"404 kambarys"** (*Room 404*) is an anime-style light novel by **Vakaris Jonas Jankauskas** — academy action and horror set in Japan. This repository is the reader app for the book.
 
 The book is available in **English** and **Lithuanian**. The app opens in English, or in Lithuanian if your device language is Lithuanian. You can switch at any time with the **LT / EN** button. *(Knygą galima skaityti ir lietuviškai.)*

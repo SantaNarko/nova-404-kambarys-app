@@ -68,12 +68,13 @@ jobs:
           V="${TAG#v}"
           mkdir -p _desk/web
           cp index.html _desk/web/
+          cp assets/icon.png _desk/icon.png
           cd _desk
           cat > main.js <<'JS'
           const { app, BrowserWindow, shell } = require('electron');
           const path = require('path');
           app.whenReady().then(() => {
-            const w = new BrowserWindow({ width: 1100, height: 820, backgroundColor: '#0a0a0f', autoHideMenuBar: true, title: '404 kambarys' });
+            const w = new BrowserWindow({ width: 1100, height: 820, backgroundColor: '#0a0a0f', autoHideMenuBar: true, title: '404 kambarys', icon: path.join(__dirname, 'icon.png') });
             w.webContents.setWindowOpenHandler(({ url }) => { shell.openExternal(url); return { action: 'deny' }; });
             w.loadFile(path.join(__dirname, 'web', 'index.html'));
           });
@@ -86,7 +87,8 @@ jobs:
               author: "Vakaris Jonas Jankauskas", description: "404 kambarys (Room 404) reader",
               build: {
                 appId: "com.novastudio.app404kambarys", productName: "404 kambarys",
-                files: ["main.js", "web/**/*", "package.json"],
+                icon: "icon.png",
+                files: ["main.js", "web/**/*", "icon.png", "package.json"],
                 win: { target: [{ target: "nsis", arch: ["x64"] }, { target: "portable", arch: ["x64"] }] },
                 nsis: { oneClick: false, allowToChangeInstallationDirectory: true, artifactName: "404-kambarys-Setup-${version}.exe" },
                 portable: { artifactName: "404-kambarys-${version}-portable.exe" },
@@ -127,6 +129,9 @@ jobs:
           npm i @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
           npx cap init "$APP_NAME" "$APP_ID" --web-dir www
           npx cap add android
+          mkdir -p assets && cp "$GITHUB_WORKSPACE/assets/icon.png" assets/logo.png
+          npm i -D @capacitor/assets@3
+          npx capacitor-assets generate --android --iconBackgroundColor '#0a0a0f' --iconBackgroundColorDark '#0a0a0f' --splashBackgroundColor '#0a0a0f' --splashBackgroundColorDark '#0a0a0f'
           sed -i "s/versionName \"1.0\"/versionName \"${TAG#v}\"/" android/app/build.gradle
           npx cap sync android
           cd android && chmod +x gradlew && ./gradlew assembleDebug --no-daemon
@@ -152,6 +157,9 @@ jobs:
           npx cap init "$APP_NAME" "$APP_ID" --web-dir www
           node -e "const fs=require('fs');const c=JSON.parse(fs.readFileSync('capacitor.config.json'));c.ios=Object.assign({},c.ios,{contentInset:'always'});fs.writeFileSync('capacitor.config.json',JSON.stringify(c,null,2))"
           npx cap add ios
+          mkdir -p assets && cp "$GITHUB_WORKSPACE/assets/icon.png" assets/logo.png
+          npm i -D @capacitor/assets@3
+          npx capacitor-assets generate --ios --iconBackgroundColor '#0a0a0f' --iconBackgroundColorDark '#0a0a0f' --splashBackgroundColor '#0a0a0f' --splashBackgroundColorDark '#0a0a0f'
           sed -i '' "s/MARKETING_VERSION = 1.0;/MARKETING_VERSION = ${TAG#v};/g" ios/App/App.xcodeproj/project.pbxproj
           npx cap sync ios
           cd ios/App
